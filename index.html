@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sổ Tay Hồ Sơ Cá Nhân - THCS Quang Hưng</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- CÁC THƯ VIỆN MAMMOTH VÀ SHEETJS ĐỌC/XUẤT EXCEL -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="fa-solid fa-school-flag logo-icon"></i>
+          <div class="logo-text">
+            <span class="brand-title">THCS QUANG HƯNG</span>
+            <span class="brand-sub">SỔ TAY CÁ NHÂN</span>
+          </div>
+        </div>
+        <button id="sidebar-toggle" class="btn-icon" title="Thu gọn menu"><i class="fa-solid fa-bars"></i></button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="nav-item active" id="nav-dashboard" onclick="navigateTo('dashboard')">
+            <i class="fa-solid fa-house"></i><span>Trang Chủ Hồ Sơ</span>
+          </li>
+          <li class="nav-item" id="nav-chatbot" onclick="navigateTo('chatbot')">
+            <i class="fa-solid fa-robot text-cyan"></i><span>Tra Cứu & Hỏi Đáp AI</span>
+          </li>
+
+          <li class="nav-section-title">QUẢN LÝ CUỘC HỌP & LỊCH</li>
+          <li class="nav-item" id="nav-hop-hoi-dong" onclick="navigateTo('hop-hoi-dong')">
+            <i class="fa-solid fa-users-gear text-gold"></i><span>1. Họp Hội Đồng</span>
+          </li>
+          <li class="nav-item" id="nav-hop-to-chuyen-mon" onclick="navigateTo('hop-to-chuyen-mon')">
+            <i class="fa-solid fa-chalkboard-user text-green"></i><span>2. Họp Tổ Chuyên Môn</span>
+          </li>
+          <li class="nav-item" id="nav-hop-dau-tuan" onclick="navigateTo('hop-dau-tuan')">
+            <i class="fa-solid fa-clipboard-list text-cyan"></i><span>3. Họp Đầu Tuần</span>
+          </li>
+          <li class="nav-item" id="nav-thoi-khoa-bieu" onclick="navigateTo('thoi-khoa-bieu')">
+            <i class="fa-solid fa-table-cells text-purple"></i><span>4. Thời Khóa Biểu</span>
+          </li>
+
+          <li class="nav-section-title">VĂN BẢN & CHUYÊN MÔN CÁ NHÂN</li>
+          <li class="nav-item" id="nav-van-ban-cong-van" onclick="navigateTo('van-ban-cong-van')">
+            <i class="fa-solid fa-file-contract"></i><span>5. Văn Bản – Công Văn</span>
+          </li>
+          <li class="nav-item" id="nav-ke-hoach-ca-nhan" onclick="navigateTo('ke-hoach-ca-nhan')">
+            <i class="fa-solid fa-calendar-check"></i><span>6. Kế Hoạch Cá Nhân</span>
+          </li>
+          <li class="nav-item" id="nav-giao-an-chuyen-mon" onclick="navigateTo('giao-an-chuyen-mon')">
+            <i class="fa-solid fa-book-bookmark"></i><span>7. Giáo Án & Chuyên Môn</span>
+          </li>
+          
+          <li class="nav-item" id="nav-so-diem" onclick="navigateTo('so-diem')">
+            <i class="fa-solid fa-clipboard-check text-gold"></i><span>8. Sổ Điểm</span>
+          </li>
+
+          <li class="nav-section-title">NHẬT KÝ GIẢNG DẠY</li>
+          <li class="nav-item" id="nav-ghi-so-dau-bai" onclick="navigateTo('ghi-so-dau-bai')">
+            <i class="fa-solid fa-book-journal-whills text-gold"></i><span>9. Ghi Sổ Đầu Bài</span>
+          </li>
+
+          <li class="nav-section-title">HỆ THỐNG</li>
+          <li class="nav-item" id="nav-cai-dat" onclick="navigateTo('cai-dat')">
+            <i class="fa-solid fa-sliders"></i><span>Cài Đặt Dữ Liệu</span>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- TOPBAR CÓ BỘ CHỌN NĂM HỌC (5 NĂM HỌC) -->
+      <header class="topbar">
+        <div class="topbar-left" style="display:flex;align-items:center;gap:15px;">
+          <h1 id="topbar-title">SỔ TAY LƯU TRỮ HỒ SƠ CÁ NHÂN</h1>
+          
+          <div class="academic-year-badge">
+            <i class="fa-solid fa-graduation-cap text-gold"></i>
+            <span>Năm Học:</span>
+            <select id="global-academic-year-select" class="select-year-control" onchange="onAcademicYearChange(this.value)">
+              <option value="2026-2027">Năm học 2026 - 2027</option>
+              <option value="2027-2028">Năm học 2027 - 2028</option>
+              <option value="2028-2029">Năm học 2028 - 2029</option>
+              <option value="2029-2030">Năm học 2029 - 2030</option>
+              <option value="2030-2031">Năm học 2030 - 2031</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="global-search-box">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="quick-search" placeholder="🔎 Tìm kiếm hồ sơ cá nhân..." onkeyup="if(event.key==='Enter') triggerQuickSearch()" />
+          </div>
+          <button class="btn btn-primary" onclick="triggerMainFilePicker()" title="Nạp file trực tiếp">
+            <i class="fa-solid fa-cloud-arrow-up"></i> + NẠP TÀI LIỆU LÊN
+          </button>
+          <input type="file" id="main-file-input" multiple accept=".docx,.doc,.pdf,.txt,.jpg,.jpeg,.png,.xlsx,.xls" style="display:none;" />
+          <input type="file" id="tkb-school-file-input" accept=".docx,.doc,.pdf,.txt,.jpg,.jpeg,.png" style="display:none;" onchange="handleSchoolTkbUpload(this)" />
+          <input type="file" id="so-diem-excel-input" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleSoDiemExcelUpload(this)" />
+        </div>
+      </header>
+
+      <!-- VIEW CONTAINER -->
+      <div class="view-container">
+        
+        <!-- 1. DASHBOARD VIEW -->
+        <div id="view-dashboard" class="view active">
+          
+          <div class="hero-school-banner">
+            <div class="banner-overlay"></div>
+            <div class="banner-content">
+              <div class="school-badge"><i class="fa-solid fa-award"></i> THCS QUANG HƯNG</div>
+              
+              <!-- HIỆU ỨNG CHỮ LỬA CHÁY RỰC RỠ SIÊU 3D -->
+              <h1 class="school-title-highlight fire-3d-title">
+                <span class="fire-text">TRƯỜNG THCS QUANG HƯNG</span>
+                <span class="flame-spark spark-1">🔥</span>
+                <span class="flame-spark spark-2">🔥</span>
+                <span class="flame-spark spark-3">✨</span>
+              </h1>
+
+              <p class="school-subtitle" id="dash-academic-year-subtitle">SỔ TAY LƯU TRỮ HỒ SƠ CÁ NHÂN GIÁO VIÊN - NĂM HỌC 2026 - 2027 (38 TUẦN)</p>
+              
+              <div class="banner-stats">
+                <span class="b-stat"><i class="fa-solid fa-file-shield"></i> <strong id="dash-stat-docs">0</strong> Tài liệu cá nhân</span>
+                <span class="b-stat"><i class="fa-solid fa-book-journal-whills"></i> <strong id="dash-stat-sdb">0</strong> Nhật ký Sổ Đầu Bài</span>
+                <span class="b-stat"><i class="fa-solid fa-clipboard-check"></i> <strong id="dash-stat-sodiem">0</strong> Sổ Điểm Lớp</span>
+                
+                <span class="b-stat b-stat-year-picker">
+                  <i class="fa-solid fa-graduation-cap text-cyan"></i>
+                  <span>Đang chọn:</span>
+                  <select id="dash-academic-year-select" class="select-year-hero" onchange="onAcademicYearChange(this.value)">
+                    <option value="2026-2027">Năm học 2026 - 2027</option>
+                    <option value="2027-2028">Năm học 2027 - 2028</option>
+                    <option value="2028-2029">Năm học 2028 - 2029</option>
+                    <option value="2029-2030">Năm học 2029 - 2030</option>
+                    <option value="2030-2031">Năm học 2030 - 2031</option>
+                  </select>
+                </span>
+              </div>
+            </div>
+
+            <!-- TÊN GIÁO VIÊN "HOÀNG VÂN" GÓC DƯỚI BẢNG THÔNG TIN HERO BANNER -->
+            <div class="teacher-signature-badge">
+              <i class="fa-solid fa-user-tie text-gold"></i>
+              <span>Giáo viên: <strong>Hoàng Vân</strong></span>
+            </div>
+          </div>
+
+          <div class="ai-search-card card">
+            <div class="ai-search-header">
+              <i class="fa-solid fa-circle-nodes text-cyan"></i>
+              <h3>🔎 TÌM KIẾM & TRA CỨU TRONG HỒ SƠ CÁ NHÂN</h3>
+            </div>
+            <div class="ai-search-input-group">
+              <input type="text" id="ai-search-input" placeholder="Nhập từ khóa hoặc câu hỏi (VD: Nội dung họp hội đồng vừa qua?, Lịch dạy tiết 2 thứ 3?...)" />
+              <button class="btn btn-accent" onclick="doAiSearch()"><i class="fa-solid fa-paper-plane"></i> Tra Cứu AI</button>
+            </div>
+            <div id="ai-search-results" class="ai-search-results"></div>
+          </div>
+
+          <div class="section-title-bar">
+            <h2><i class="fa-solid fa-layer-group"></i> DANH MỤC HỒ SƠ CÁ NHÂN (9 NHÓM TRỌNG TÂM)</h2>
+          </div>
+
+          <div class="grid-8-cards">
+            <div class="card-group-item cat-bg-1" onclick="navigateTo('hop-hoi-dong')">
+              <div class="card-icon"><i class="fa-solid fa-users-gear"></i></div>
+              <div class="card-info">
+                <h3>1. HỌP HỘI ĐỒNG</h3>
+                <p>Lưu giữ biên bản họp hội đồng theo từng tuần (1-38) & ngày họp cụ thể.</p>
+              </div>
+              <div class="card-footer-meta">
+                <span class="count-badge" id="cnt-hop-hoi-dong">0 tài liệu</span>
+                <button class="btn-card-add" onclick="event.stopPropagation(); triggerCategoryUpload('HOP_HOI_DONG')">+ Nạp File</button>
+              </div>
+            </div>
+
+            <div class="card-group-item cat-bg-2" onclick="navigateTo('hop-to-chuyen-mon')">
+              <div class="card-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
+              <div class="card-info">
+                <h3>2. HỌP TỔ CHUYÊN MÔN</h3>
+                <p>Biên bản họp tổ chuyên môn ghi rõ tuần (1-38) & ngày họp chi tiết.</p>
+              </div>
+              <div class="card-footer-meta">
+                <span class="count-badge" id="cnt-hop-to-chuyen-mon">0 tài liệu</span>
+                <button class="btn-card-add" onclick="event.stopPropagation(); triggerCategoryUpload('HOP_TO_CHUYEN_MON')">+ Nạp File</button>
+              </div>
+            </div>
+
+            <div class="card-group-item cat-bg-3" onclick="navigateTo('hop-dau-tuan')">
+              <div class="card-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+              <div class="card-info">
+                <h3>3. HỌP ĐẦU TUẦN</h3>
+                <p>Ghi chép giao ban đầu tuần gắn với tuần học (1-38) để tra cứu lại sau này.</p>
+              </div>
+              <div class="card-footer-meta">
+                <span class="count-badge" id="cnt-hop-dau-tuan">0 tài liệu</span>
+                <button class="btn-card-add" onclick="event.stopPropagation(); triggerCategoryUpload('HOP_DAU_TUAN')">+ Nạp File</button>
+              </div>
+            </div>
+
+            <div class="card-group-item cat-bg-4" onclick="navigateTo('thoi-khoa-bieu')">
+              <div class="card-icon"><i class="fa-solid fa-table-cells"></i></div>
+              <div class="card-info">
+                <h3>4. THỜI KHÓA BIỂU</h3>
+                <p>Quản lý TKB theo tuần (1-38) & nạp TKB Toàn trường (DOCX, PDF, JPG, PNG).</p>
+              </div>
+              <div class="card-footer-meta">
+                <span class="count-badge" id="cnt-thoi-khoa-bieu">0 tài liệu</span>
+                <button class="btn-card-add" onclick="event.stopPropagation(); navigateTo('thoi-khoa-bieu')">Xem TKB</button>
+              </div>
+            </div>
+
+            <div class="card-group-item cat-bg-5" onclick="navigateTo('van-ban-cong-van')">
+              <div class="card-icon"><i class="fa-solid fa-file-contract"></i></div>
+              <div class="card-info">
+                <h3>5. VĂN BẢN – CÔNG VÃN</h3>
+                <p>Lưu trữ các công văn, hướng dẫn, chỉ đạo quan trọng cần nhớ.</p>
+              </div>
+              <div class="card-footer-meta">
+                <span class="count-badge" id="cnt-van-ban-cong-van">0 tài liệu</span>
+                <button class="btn-card-add" onclick="event.stopPropagation(); triggerCategoryUpload('VAN_BAN_CONG_VAN')">+ Nạp File</button>
+              </div>
+            </div>
+
+            <div class="card-group-item cat-bg-6" onclick="navigateTo('ke-hoach-ca-nhan')">
+              <div class="card-icon"><i class="fa-solid fa-calendar-check"></i></div>
+              <div class="card-info">
+                <h3>6. KẾ HOẠCH CÁ NHÂN</h3>
+                <p>Kế hoạch cá nhân năm học, tháng, tuần & lịch thi đua.</p>
+              </div>
+              <div class="card-footer-meta">
+                <span class="count-badge" id="cnt-ke-hoach-ca-nhan">0 tài liệu</span>
+                <button class="btn-card-add" onclick="event.stopPropagation(); triggerCategoryUpload('KE_HOACH_CA_NHAN')">+ Nạp File</button>
+              </div>
+            </div>
+
+            <div class="card-group-item cat-bg-7" onclick="navigateTo('giao-an-chuyen-mon')">
+              <div class="card-icon"><i class="fa-solid fa-book-bookmark"></i></div>
+              <div class="card-info">
+                <h3>7. GIÁO ÁN & CHUYÊN MÔN</h3>
+                <p>Lưu trữ kế hoạch bài dạy, đề kiểm tra, ma trận & đáp án.</p>
+              </div>
+              <div class="card-footer-meta">
+                <span class="count-badge" id="cnt-giao-an-chuyen-mon">0 tài liệu</span>
+                <button class="btn-card-add" onclick="event.stopPropagation(); triggerCategoryUpload('GIAO_AN_CHUYEN_MON')">+ Nạp File</button>
+              </div>
+            </div>
+
+            <div class="card-group-item cat-bg-8" onclick="navigateTo('so-diem')">
+              <div class="card-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+              <div class="card-info">
+                <h3>8. SỔ ĐIỂM</h3>
+                <p>Nạp file Excel mẫu của Sở cho 9 lớp (6A-9C), xem & cho điểm trực tiếp từng ngày, có nút toàn màn hình, lưu & sửa điểm.</p>
+              </div>
+              <div class="card-footer-meta">
+                <span class="count-badge" id="cnt-so-diem">9 Lớp học</span>
+                <button class="btn-card-add" onclick="event.stopPropagation(); navigateTo('so-diem')">Vào Sổ Điểm</button>
+              </div>
+            </div>
+
+            <div class="card-group-item cat-bg-9" onclick="navigateTo('ghi-so-dau-bai')">
+              <div class="card-icon"><i class="fa-solid fa-book-journal-whills"></i></div>
+              <div class="card-info">
+                <h3>9. GHI SỔ ĐẦU BÀI</h3>
+                <p>Ghi chép sổ đầu bài hàng ngày theo tuần (Tuần 1-38) cho các lớp Khối 6, 7, 8, 9.</p>
+              </div>
+              <div class="card-footer-meta">
+                <span class="count-badge" id="cnt-ghi-so-dau-bai">0 nhật ký</span>
+                <button class="btn-card-add" onclick="event.stopPropagation(); navigateTo('ghi-so-dau-bai')">Ghi Sổ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. VIEW MỤC 4: THỜI KHÓA BIỂU -->
+        <div id="view-thoi-khoa-bieu" class="view">
+          <div class="page-header">
+            <h2>🗓️ 4. THỜI KHÓA BIỂU CÁ NHÂN & TOÀN TRƯỜNG</h2>
+          </div>
+
+          <div class="card" style="margin-bottom:24px;">
+            <div class="sdb-form-header" style="margin-bottom:0;padding-bottom:0;border:none;">
+              <div class="sdb-date-picker-group">
+                <label><strong><i class="fa-solid fa-calendar-week text-gold"></i> Tuần Học (38 tuần):</strong></label>
+                <select id="tkb-week-select" class="select-control" style="min-width:320px;" onchange="onTkbWeekChange(this.value)"></select>
+              </div>
+              <div class="sdb-date-picker-group">
+                <label><strong>Ngày chọn:</strong></label>
+                <input type="date" id="tkb-date-input" class="input-control" onchange="onTkbDateChange(this.value)" />
+              </div>
+              <span id="tkb-week-info-badge" class="day-label" style="background:rgba(6,182,212,0.15);color:var(--accent-cyan);border-color:rgba(6,182,212,0.3);">
+                Tuần 1: 07/09/2026 - 13/09/2026
+              </span>
+            </div>
+          </div>
+
+          <!-- KHUNG TẢI MẪU VÀ NẠP TKB CÁ NHÂN -->
+          <div class="card" style="margin-bottom:30px;background:linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,58,138,0.3));border:1px solid rgba(139,92,246,0.4);box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+            <div class="page-header" style="margin-bottom:15px;padding-bottom:14px;border-bottom:1px dashed rgba(139,92,246,0.3);flex-wrap:wrap;gap:12px;">
+              <div>
+                <h3 style="color:var(--accent-purple);font-size:1.12rem;display:flex;align-items:center;gap:10px;">
+                  <i class="fa-solid fa-file-word text-purple" style="font-size:1.4rem;"></i> 📥 TẢI MẪU THỜI KHÓA BIỂU CÁ NHÂN GIẢNG DẠY (WORD & EXCEL CHUẨN)
+                </h3>
+                <p style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">
+                  Tải tệp mẫu chuẩn Word/Excel đầy đủ Buổi Sáng (4 tiết) & Buổi Chiều (4 tiết) từ Thứ 2 đến Thứ 7 về máy để gõ TKB và nạp lên hệ thống!
+                </p>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-accent" onclick="downloadSamplePersonalTkbDoc()" style="font-weight:700;background:linear-gradient(135deg, #0284c7, #2563eb);box-shadow:0 4px 15px rgba(2,132,199,0.3);padding:8px 16px;">
+                  <i class="fa-solid fa-file-word"></i> 📥 TẢI MẪU WORD TKB CÁ NHÂN (.DOC)
+                </button>
+                <button class="btn btn-accent" onclick="downloadSamplePersonalTkbExcel()" style="font-weight:700;background:linear-gradient(135deg, #16a34a, #15803d);box-shadow:0 4px 15px rgba(22,163,74,0.3);padding:8px 16px;">
+                  <i class="fa-solid fa-file-excel"></i> 📥 TẢI MẪU EXCEL TKB CÁ NHÂN (.CSV)
+                </button>
+                <button class="btn btn-primary" onclick="triggerCategoryUpload('THOI_KHOA_BIEU')" style="padding:8px 16px;">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> + NẠP FILE TKB CÁ NHÂN
+                </button>
+              </div>
+            </div>
+
+            <h4 style="font-size:0.92rem;color:var(--accent-gold);margin-bottom:10px;"><i class="fa-solid fa-folder-closed"></i> Danh Sách Tệp TKB Cá Nhân Đã Nạp Lên Web:</h4>
+            <div id="cat-docs-list-tkb" class="docs-table-wrapper">Đang tải TKB...</div>
+          </div>
+
+          <div class="card school-tkb-container">
+            <div class="page-header" style="border-bottom:1px solid var(--border-color);padding-bottom:15px;margin-bottom:20px;">
+              <div>
+                <h2 style="color:var(--accent-gold);"><i class="fa-solid fa-school"></i> THỜI KHÓA BIỂU TOÀN TRƯỜNG THCS QUANG HƯNG</h2>
+                <p style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">Nạp file TKB toàn trường (DOCX, PDF, JPG, PNG) để hiển thị trực quan ngay tại đây</p>
+              </div>
+              <button class="btn btn-accent" onclick="triggerSchoolTkbUpload()">
+                <i class="fa-solid fa-upload"></i> + NẠP TKB TOÀN TRƯỜNG
+              </button>
+            </div>
+
+            <div id="school-tkb-display-area" class="school-tkb-display-area">
+              <div class="school-tkb-placeholder">
+                <i class="fa-solid fa-table-list" style="font-size:3.5rem;color:var(--accent-gold);margin-bottom:15px;"></i>
+                <p style="font-size:1.1rem;font-weight:600;">Chưa nạp tệp Thời khóa biểu toàn trường.</p>
+                <p style="font-size:0.9rem;color:var(--text-muted);margin-top:6px;">Bấm nút <strong>"+ NẠP TKB TOÀN TRƯỜNG"</strong> để tải file dạng DOCX, PDF, JPG, PNG lên hiển thị tại đây.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. VIEW MỤC 8: SỔ ĐIỂM -->
+        <div id="view-so-diem" class="view">
+          <div class="page-header">
+            <h2>📊 8. SỔ ĐIỂM GIẢNG DẠY CÁ NHÂN (NẠP FILE EXCEL MẪU CỦA SỞ)</h2>
+            <div class="page-actions" style="display:flex;gap:10px;">
+              <button class="btn btn-accent" onclick="triggerSoDiemExcelUpload()"><i class="fa-solid fa-file-arrow-up"></i> ➕ Nạp File Excel Sổ Điểm Lớp <span id="so-diem-btn-class-label">6A</span></button>
+            </div>
+          </div>
+
+          <!-- TAB CHỌN 9 LỚP HỌC -->
+          <div class="card" style="margin-bottom:24px;">
+            <div class="so-diem-class-tabs">
+              <span class="tab-group-label"><i class="fa-solid fa-layer-group text-gold"></i> Chọn Lớp Dạy:</span>
+              <button class="btn-class-tab active" id="tab-class-6A" onclick="switchSoDiemClass('6A')">Lớp 6A</button>
+              <button class="btn-class-tab" id="tab-class-6B" onclick="switchSoDiemClass('6B')">Lớp 6B</button>
+              <button class="btn-class-tab" id="tab-class-7A" onclick="switchSoDiemClass('7A')">Lớp 7A</button>
+              <button class="btn-class-tab" id="tab-class-7B" onclick="switchSoDiemClass('7B')">Lớp 7B</button>
+              <button class="btn-class-tab" id="tab-class-8A" onclick="switchSoDiemClass('8A')">Lớp 8A</button>
+              <button class="btn-class-tab" id="tab-class-8B" onclick="switchSoDiemClass('8B')">Lớp 8B</button>
+              <button class="btn-class-tab" id="tab-class-9A" onclick="switchSoDiemClass('9A')">Lớp 9A</button>
+              <button class="btn-class-tab" id="tab-class-9B" onclick="switchSoDiemClass('9B')">Lớp 9B</button>
+              <button class="btn-class-tab" id="tab-class-9C" onclick="switchSoDiemClass('9C')">Lớp 9C</button>
+            </div>
+          </div>
+
+          <!-- CONTAINER HIỂN THỊ TRỰC QUAN FILE EXCEL ĐÃ NẠP CỦA LỚP & CHO ĐIỂM TỪNG NGÀY -->
+          <div class="card sdb-card-container" id="so-diem-excel-viewer-card">
+            <div class="sdb-form-header" style="margin-bottom:15px;padding-bottom:15px;">
+              <div>
+                <h3 style="color:var(--accent-gold);display:flex;align-items:center;gap:10px;">
+                  <i class="fa-solid fa-file-excel text-green"></i> FILE EXCEL SỔ ĐIỂM - LỚP <span id="so-diem-current-class-title" style="color:var(--accent-cyan);font-size:1.3rem;">6A</span>
+                </h3>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">Nạp file Excel mẫu danh sách của Sở lên. Điền điểm cho học sinh từng ngày trực tiếp và nhấn <strong>LƯU ĐIỂM</strong> hoặc <strong>SỬA ĐIỂM</strong>.</p>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-secondary" onclick="toggleExcelViewerFullscreen()"><i class="fa-solid fa-expand"></i> 👁️ XEM TOÀN MÀN HÌNH</button>
+                <button class="btn btn-accent" id="btn-edit-gradebook" onclick="editGradebookForClass()"><i class="fa-solid fa-pen-to-square"></i> ✏️ SỬA ĐIỂM</button>
+                <button class="btn btn-primary" onclick="saveGradebookForClass()"><i class="fa-solid fa-floppy-disk"></i> 💾 LƯU LẠI ĐIỂM</button>
+                <button class="btn btn-accent" style="background:#16a34a;" onclick="exportGradebookToExcel()"><i class="fa-solid fa-download"></i> 📥 TẢI FILE EXCEL VỀ MÁY</button>
+              </div>
+            </div>
+
+            <!-- KHU VỰC TRÌNH DIỄN & NHẬP ĐIỂM VÀO SỔ EXCEL -->
+            <div id="excel-sheet-display-wrapper" class="excel-sheet-wrapper">
+              <div class="school-tkb-placeholder" style="padding:40px 20px;">
+                <i class="fa-solid fa-file-excel" style="font-size:3.8rem;color:var(--accent-gold);margin-bottom:15px;"></i>
+                <p style="font-size:1.15rem;font-weight:700;">Chưa nạp file Excel Sổ điểm cho Lớp <span class="text-cyan" id="so-diem-empty-class-label">6A</span>.</p>
+                <p style="font-size:0.9rem;color:var(--text-muted);margin-top:6px;max-width:600px;margin-left:auto;margin-right:auto;">
+                  Nhấn nút <strong>"➕ Nạp File Excel Sổ Điểm Lớp 6A"</strong> ở trên để tải tệp Excel mẫu danh sách lớp của bạn (.xlsx) từ Sở lên nhập/cho điểm từng ngày.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- DANH SÁCH FILE EXCEL ĐÃ LƯU TỪNG NĂM HỌC -->
+          <div class="card" style="margin-top:30px;">
+            <div class="page-header" style="margin-bottom:15px;">
+              <h3><i class="fa-solid fa-folder-open text-cyan"></i> FILE EXCEL ĐÃ LƯU TRỮ CỦA LỚP <span id="so-diem-attached-class-title">6A</span></h3>
+            </div>
+            <div id="so-diem-attached-files-list" class="docs-table-wrapper">Chưa nạp file Excel nào cho lớp này.</div>
+          </div>
+        </div>
+
+        <!-- 4. VIEW MỤC 9: GHI SỔ ĐẦU BÀI -->
+        <div id="view-ghi-so-dau-bai" class="view">
+          <div class="page-header" style="flex-wrap:wrap;gap:15px;">
+            <div>
+              <h2>📖 9. GHI SỔ ĐẦU BÀI GIẢNG DẠY CÁ NHÂN</h2>
+              <p style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">Tự động điền tiết dạy & tên bài theo Thời khóa biểu và Kế hoạch phân phối chương trình của bạn</p>
+            </div>
+            <div class="page-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-accent" style="background:linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);color:white;font-weight:700;" onclick="autoFillSdbFromPlanAndTkb()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> ⚡ TỰ ĐỘNG ĐIỀN SỔ ĐẦU BÀI
+              </button>
+              <button class="btn btn-secondary" onclick="openTeachingPlanModal()">
+                <i class="fa-solid fa-book-bookmark text-gold"></i> 📚 QUẢN LÝ KẾ HOẠCH BÀI DẠY (PPCT)
+              </button>
+              <button class="btn btn-secondary" onclick="openTkbPhaseModal()">
+                <i class="fa-solid fa-calendar-days text-purple"></i> 🗓️ CẤU HÌNH TKB THEO GIAI ĐOẠN (8 TUẦN/LẦN)
+              </button>
+            </div>
+          </div>
+
+          <!-- KHUNG XEM & NẠP 9 Ô KẾ HOẠCH BÀI DẠY PHÂN PHỐI CHƯƠNG TRÌNH (PPCT) -->
+          <div class="card" style="margin-bottom:24px;">
+            <div class="page-header" style="margin-bottom:15px;padding-bottom:10px;border-bottom:1px dashed var(--border-color);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h3 style="color:var(--accent-gold);font-size:1.05rem;display:flex;align-items:center;gap:8px;">
+                  <i class="fa-solid fa-boxes-stacked"></i> 9 Ô CHỨA KẾ HOẠCH BÀI DẠY (PPCT TỰ ĐIỀN NẠP BẢN GỐC)
+                </h3>
+                <span style="font-size:0.8rem;color:var(--text-muted);">Bạn tự do điền Tên môn & Khối cho từng ô, bấm Nạp Kế Hoạch và Khóa lại để tránh sửa nhầm</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary" onclick="downloadSampleTeachingPlanDoc()" style="font-size:0.82rem;border-color:var(--accent-cyan);color:var(--accent-cyan);" title="Tải file Word mẫu chuẩn để chỉnh sửa bài dạy">
+                  <i class="fa-solid fa-file-arrow-down"></i> 📥 Tải File Word Mẫu (.doc)
+                </button>
+                <button class="btn btn-secondary" onclick="downloadSampleTeachingPlanExcel()" style="font-size:0.82rem;border-color:#22c55e;color:#22c55e;" title="Tải file Excel mẫu chuẩn để chỉnh sửa bài dạy">
+                  <i class="fa-solid fa-file-excel"></i> 📥 Tải File Excel Mẫu (.csv)
+                </button>
+                <button class="btn btn-secondary" onclick="openTeachingPlanModal('Slot1')" style="font-size:0.82rem;">
+                  <i class="fa-solid fa-gear text-gold"></i> ⚙️ QUẢN LÝ 9 Ô KẾ HOẠCH
+                </button>
+              </div>
+            </div>
+
+            <!-- GRID 9 Ô KẾ HOẠCH BÀI DẠY -->
+            <div class="grid-9-plans" id="tp-cards-container">
+              <!-- Sẽ tự động tạo bởi JS với 9 Ô Môn có Nút Khóa / Mở Khóa -->
+            </div>
+          </div>
+
+          <!-- KHUNG CHỌN GIAI ĐOẠN TKB CÁ NHÂN (THAY ĐỔI 8 TUẦN 1 LẦN) -->
+          <div class="card" style="margin-bottom:24px;background:#0f172a;border-color:rgba(139,92,246,0.3);">
+            <div class="sdb-form-header" style="margin-bottom:0;padding-bottom:12px;border-bottom:1px dashed var(--border-color);flex-wrap:wrap;gap:12px;">
+              <div>
+                <strong style="color:var(--accent-purple);font-size:0.95rem;display:flex;align-items:center;gap:8px;">
+                  <i class="fa-solid fa-timeline"></i> Giai Đoạn Thời Khóa Biểu Cá Nhân (Thay đổi ~8 tuần/lần):
+                </strong>
+                <span id="tkb-phase-active-label" style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;display:block;">
+                  Đang áp dụng: Giai đoạn 1 (Tuần 1 - 8)
+                </span>
+              </div>
+
+              <div class="sdb-session-picker" id="tkb-phase-pills">
+                <button class="btn btn-ghost active" onclick="switchTkbPhase(1)">Giai đoạn 1 (Tuần 1-8)</button>
+                <button class="btn btn-ghost" onclick="switchTkbPhase(2)">Giai đoạn 2 (Tuần 9-16)</button>
+                <button class="btn btn-ghost" onclick="switchTkbPhase(3)">Giai đoạn 3 (Tuần 17-24)</button>
+                <button class="btn btn-ghost" onclick="switchTkbPhase(4)">Giai đoạn 4 (Tuần 25-32)</button>
+                <button class="btn btn-ghost" onclick="switchTkbPhase(5)">Giai đoạn 5 (Tuần 33-38)</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-secondary" onclick="downloadSamplePersonalTkbDoc()" style="font-size:0.8rem;border-color:var(--accent-cyan);color:var(--accent-cyan);" title="Tải tệp mẫu Word TKB cá nhân chuẩn Sáng & Chiều">
+                  <i class="fa-solid fa-file-word"></i> 📥 Tải File Word Mẫu TKB Cá Nhân (.doc)
+                </button>
+                <button class="btn btn-secondary" onclick="downloadSamplePersonalTkbExcel()" style="font-size:0.8rem;border-color:#22c55e;color:#22c55e;" title="Tải tệp mẫu Excel TKB cá nhân chuẩn Sáng & Chiều">
+                  <i class="fa-solid fa-file-excel"></i> 📥 Tải File Excel Mẫu TKB Cá Nhân (.csv)
+                </button>
+              </div>
+
+              <button class="btn btn-primary" onclick="openTkbPhaseModal(State.activeTkbPhase || 1)" style="font-size:0.82rem;">
+                <i class="fa-solid fa-calendar-week text-gold"></i> 🗓️ CẤU HÌNH / ĐỔI TKB CÁ NHÂN THEO THỨ
+              </button>
+            </div>
+          </div>
+
+          <div class="card sdb-card-container" id="sdb-editor-card">
+            <div class="sdb-form-header">
+              <div class="sdb-date-picker-group">
+                <label><strong><i class="fa-solid fa-calendar-week text-gold"></i> Tuần Học (38 tuần):</strong></label>
+                <select id="sdb-week-select" class="select-control" style="min-width:320px;" onchange="onSdbWeekSelectChange(this.value)"></select>
+              </div>
+
+              <div class="sdb-date-picker-group">
+                <label><strong><i class="fa-solid fa-calendar-day text-cyan"></i> Ngày Chọn:</strong></label>
+                <input type="date" id="sdb-date-input" class="input-control" onchange="onSdbDateChange(this.value)" />
+                <span id="sdb-day-of-week-label" class="day-label">Thứ 2</span>
+              </div>
+
+              <div class="sdb-session-picker">
+                <button class="btn btn-ghost active" id="btn-session-sang" onclick="switchSdbSession('SANG')">☀️ BUỔI SÁNG (4 Tiết)</button>
+                <button class="btn btn-ghost" id="btn-session-chieu" onclick="switchSdbSession('CHIEU')">🌙 BUỔI CHIỀU (4 Tiết)</button>
+              </div>
+            </div>
+
+            <!-- BẢNG NHẬP 4 TIẾT DẠY -->
+            <div class="sdb-table-wrapper">
+              <table class="sdb-input-table">
+                <thead>
+                  <tr>
+                    <th style="width:70px;">Tiết</th>
+                    <th style="width:150px;">Khối & Lớp Dạy</th>
+                    <th style="width:150px;">Môn Học</th>
+                    <th>Tên Bài Dạy</th>
+                    <th style="width:180px;">Tiết theo PPCT</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- TIẾT 1 -->
+                  <tr>
+                    <td class="tiet-num">Tiết 1</td>
+                    <td>
+                      <select id="sdb-t1-class" class="select-control" onchange="onSdbClassSelectChange(1, this.value)">
+                        <option value="">-- Không dạy --</option>
+                        <optgroup label="Khối 6">
+                          <option value="6A">Lớp 6A</option>
+                          <option value="6B">Lớp 6B</option>
+                        </optgroup>
+                        <optgroup label="Khối 7">
+                          <option value="7A">Lớp 7A</option>
+                          <option value="7B">Lớp 7B</option>
+                        </optgroup>
+                        <optgroup label="Khối 8">
+                          <option value="8A">Lớp 8A</option>
+                          <option value="8B">Lớp 8B</option>
+                        </optgroup>
+                        <optgroup label="Khối 9">
+                          <option value="9A">Lớp 9A</option>
+                          <option value="9B">Lớp 9B</option>
+                          <option value="9C">Lớp 9C</option>
+                        </optgroup>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t1-subject" class="select-control" style="font-weight:700;color:var(--accent-gold);" onchange="onSdbSubjectSelectChange(1, this.value)">
+                        <option value="">-- Môn học --</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t1-lesson-select" class="select-control" onchange="onSdbLessonSelectChange(1, this.value)">
+                        <option value="">-- Chọn bài dạy từ Kế hoạch --</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t1-period-select" class="select-control">
+                        <option value="Tiết 1">Tiết 1</option>
+                        <option value="Tiết 2">Tiết 2</option>
+                        <option value="Tiết 3">Tiết 3</option>
+                        <option value="Tiết 4">Tiết 4</option>
+                        <option value="Tiết 5">Tiết 5</option>
+                      </select>
+                    </td>
+                  </tr>
+                  <!-- TIẾT 2 -->
+                  <tr>
+                    <td class="tiet-num">Tiết 2</td>
+                    <td>
+                      <select id="sdb-t2-class" class="select-control" onchange="onSdbClassSelectChange(2, this.value)">
+                        <option value="">-- Không dạy --</option>
+                        <optgroup label="Khối 6">
+                          <option value="6A">Lớp 6A</option>
+                          <option value="6B">Lớp 6B</option>
+                        </optgroup>
+                        <optgroup label="Khối 7">
+                          <option value="7A">Lớp 7A</option>
+                          <option value="7B">Lớp 7B</option>
+                        </optgroup>
+                        <optgroup label="Khối 8">
+                          <option value="8A">Lớp 8A</option>
+                          <option value="8B">Lớp 8B</option>
+                        </optgroup>
+                        <optgroup label="Khối 9">
+                          <option value="9A">Lớp 9A</option>
+                          <option value="9B">Lớp 9B</option>
+                          <option value="9C">Lớp 9C</option>
+                        </optgroup>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t2-subject" class="select-control" style="font-weight:700;color:var(--accent-gold);" onchange="onSdbSubjectSelectChange(2, this.value)">
+                        <option value="">-- Môn học --</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t2-lesson-select" class="select-control" onchange="onSdbLessonSelectChange(2, this.value)">
+                        <option value="">-- Chọn bài dạy từ Kế hoạch --</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t2-period-select" class="select-control">
+                        <option value="Tiết 1">Tiết 1</option>
+                        <option value="Tiết 2">Tiết 2</option>
+                        <option value="Tiết 3">Tiết 3</option>
+                        <option value="Tiết 4">Tiết 4</option>
+                        <option value="Tiết 5">Tiết 5</option>
+                      </select>
+                    </td>
+                  </tr>
+                  <!-- TIẾT 3 -->
+                  <tr>
+                    <td class="tiet-num">Tiết 3</td>
+                    <td>
+                      <select id="sdb-t3-class" class="select-control" onchange="onSdbClassSelectChange(3, this.value)">
+                        <option value="">-- Không dạy --</option>
+                        <optgroup label="Khối 6">
+                          <option value="6A">Lớp 6A</option>
+                          <option value="6B">Lớp 6B</option>
+                        </optgroup>
+                        <optgroup label="Khối 7">
+                          <option value="7A">Lớp 7A</option>
+                          <option value="7B">Lớp 7B</option>
+                        </optgroup>
+                        <optgroup label="Khối 8">
+                          <option value="8A">Lớp 8A</option>
+                          <option value="8B">Lớp 8B</option>
+                        </optgroup>
+                        <optgroup label="Khối 9">
+                          <option value="9A">Lớp 9A</option>
+                          <option value="9B">Lớp 9B</option>
+                          <option value="9C">Lớp 9C</option>
+                        </optgroup>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t3-subject" class="select-control" style="font-weight:700;color:var(--accent-gold);" onchange="onSdbSubjectSelectChange(3, this.value)">
+                        <option value="">-- Môn học --</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t3-lesson-select" class="select-control" onchange="onSdbLessonSelectChange(3, this.value)">
+                        <option value="">-- Chọn bài dạy từ Kế hoạch --</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t3-period-select" class="select-control">
+                        <option value="Tiết 1">Tiết 1</option>
+                        <option value="Tiết 2">Tiết 2</option>
+                        <option value="Tiết 3">Tiết 3</option>
+                        <option value="Tiết 4">Tiết 4</option>
+                        <option value="Tiết 5">Tiết 5</option>
+                      </select>
+                    </td>
+                  </tr>
+                  <!-- TIẾT 4 -->
+                  <tr>
+                    <td class="tiet-num">Tiết 4</td>
+                    <td>
+                      <select id="sdb-t4-class" class="select-control" onchange="onSdbClassSelectChange(4, this.value)">
+                        <option value="">-- Không dạy --</option>
+                        <optgroup label="Khối 6">
+                          <option value="6A">Lớp 6A</option>
+                          <option value="6B">Lớp 6B</option>
+                        </optgroup>
+                        <optgroup label="Khối 7">
+                          <option value="7A">Lớp 7A</option>
+                          <option value="7B">Lớp 7B</option>
+                        </optgroup>
+                        <optgroup label="Khối 8">
+                          <option value="8A">Lớp 8A</option>
+                          <option value="8B">Lớp 8B</option>
+                        </optgroup>
+                        <optgroup label="Khối 9">
+                          <option value="9A">Lớp 9A</option>
+                          <option value="9B">Lớp 9B</option>
+                          <option value="9C">Lớp 9C</option>
+                        </optgroup>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t4-subject" class="select-control" style="font-weight:700;color:var(--accent-gold);" onchange="onSdbSubjectSelectChange(4, this.value)">
+                        <option value="">-- Môn học --</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t4-lesson-select" class="select-control" onchange="onSdbLessonSelectChange(4, this.value)">
+                        <option value="">-- Chọn bài dạy từ Kế hoạch --</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select id="sdb-t4-period-select" class="select-control">
+                        <option value="Tiết 1">Tiết 1</option>
+                        <option value="Tiết 2">Tiết 2</option>
+                        <option value="Tiết 3">Tiết 3</option>
+                        <option value="Tiết 4">Tiết 4</option>
+                        <option value="Tiết 5">Tiết 5</option>
+                      </select>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="sdb-action-bar" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <button class="btn btn-accent" onclick="autoFillSdbFromPlanAndTkb()" style="font-weight:700;" title="Tự động điền Lớp, Môn và Bài dạy từ TKB Cá nhân và Kế hoạch">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> ⚡ TỰ ĐỘNG ĐIỀN THEO TKB CÁ NHÂN & KẾ HOẠCH
+              </button>
+              <button class="btn btn-primary" onclick="saveSdbRecord()"><i class="fa-solid fa-floppy-disk"></i> 💾 LƯU SỔ ĐẦU BÀI</button>
+              <button class="btn btn-accent" onclick="openExportSdbWordModal()" style="font-weight:700;">
+                <i class="fa-solid fa-file-word"></i> 🖨️ XUẤT FILE WORD KÝ SỔ THEO LỚP & MÔN
+              </button>
+            </div>
+          </div>
+
+          <!-- LỊCH SỬ SỔ ĐẦU BÀI ĐÃ GHI -->
+          <div class="card" style="margin-top:30px;">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-clock-rotate-left text-cyan"></i> LỊCH SỬ NHẬT KÝ SỔ ĐẦU BÀI ĐÃ LƯU</h3>
+            </div>
+            <div id="sdb-history-list" class="docs-table-wrapper" style="margin-top:15px;">Đang tải lịch sử...</div>
+          </div>
+        </div>
+
+        <!-- 5. VIEW QUẢN LÝ CHI TIẾT TỪNG NHÓM HỒ SƠ (GỒM HỌP HỘI ĐỒNG, TỔ CHUYÊN MÔN, HỌP ĐẦU TUẦN CÓ BỘ CHỌN 38 TUẦN) -->
+        <div id="view-category-generic" class="view">
+          <div class="page-header">
+            <h2 id="cat-view-title">Quản Lý Nhóm Hồ Sơ</h2>
+            <div class="page-actions">
+              <button class="btn btn-primary" onclick="triggerCategoryUpload(State.currentCategory)">
+                <i class="fa-solid fa-cloud-arrow-up"></i> + NẠP TÀI LIỆU LÊN NHÓM NÀY
+              </button>
+            </div>
+          </div>
+
+          <!-- BỘ CHỌN TUẦN HỌC (38 TUẦN) VÀ NGÀY HỌP DÀNH CHO CÁC NHÓM BIÊN BẢN HỌP -->
+          <div class="card" style="margin-bottom:24px;">
+            <div class="sdb-form-header" style="margin-bottom:0;padding-bottom:0;border:none;">
+              <div class="sdb-date-picker-group">
+                <label><strong><i class="fa-solid fa-calendar-week text-gold"></i> Chọn Tuần Họp / Quản Lý (38 tuần):</strong></label>
+                <select id="cat-week-select" class="select-control" style="min-width:340px;" onchange="onCategoryWeekChange(this.value)"></select>
+              </div>
+              <div class="sdb-date-picker-group">
+                <label><strong>Ngày họp chọn:</strong></label>
+                <input type="date" id="cat-date-input" class="input-control" onchange="onCategoryDateChange(this.value)" />
+              </div>
+              <span id="cat-week-info-badge" class="day-label" style="background:rgba(6,182,212,0.15);color:var(--accent-cyan);border-color:rgba(6,182,212,0.3);">
+                Tuần 1: 07/09/2026 - 13/09/2026
+              </span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="upload-dropzone" id="category-dropzone" onclick="triggerCategoryUpload(State.currentCategory)">
+              <i class="fa-solid fa-file-circle-plus upload-big-icon"></i>
+              <p>Nhấp vào đây hoặc kéo thả tệp (DOCX, PDF, TXT, JPG, PNG) để nạp ngay vào tuần học đang chọn</p>
+            </div>
+            <div id="cat-docs-list" class="docs-table-wrapper" style="margin-top:20px;">Đang tải danh sách...</div>
+          </div>
+        </div>
+
+        <!-- 6. VIEW CHATBOT AI -->
+        <div id="view-chatbot" class="view">
+          <div class="page-header">
+            <h2>🤖 HỎI ĐÁP & TRA CỨU AI TRONG SỔ TAY CÁ NHÂN</h2>
+          </div>
+          <div class="card chatbot-card-container">
+            <div id="chatbot-messages" class="chatbot-messages">
+              <div class="bot-msg">
+                <i class="fa-solid fa-robot bot-avatar"></i>
+                <div class="msg-bubble">
+                  Xin chào! Tôi là Trợ lý AI trong sổ tay cá nhân của bạn tại Trường THCS Quang Hưng. Bạn có thể hỏi bất kỳ nội dung nào từ các biên bản họp hội đồng các tuần, họp tổ chuyên môn, họp đầu tuần, thời khóa biểu 38 tuần, sổ điểm 9 lớp học hoặc sổ đầu bài đã nạp.
+                </div>
+              </div>
+            </div>
+            <div class="chatbot-input-bar">
+              <input type="text" id="chatbot-input" placeholder="Hỏi AI về hồ sơ của bạn (VD: Biên bản họp hội đồng tuần 3 ngày 21/09/2026 ghi gì?...)" onkeyup="if(event.key==='Enter') sendChatbotQuestion()" />
+              <button class="btn btn-primary" onclick="sendChatbotQuestion()"><i class="fa-solid fa-paper-plane"></i> Gửi Câu Hỏi</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. VIEW CÀI ĐẶT DỮ LIỆU -->
+        <div id="view-cai-dat" class="view">
+          <div class="page-header"><h2>⚙️ CÀI ĐẶT & BẢO TRÌ DỮ LIỆU CÁ NHÂN</h2></div>
+          <div class="card">
+            <h3>Sao Lưu / Tải Dữ Liệu</h3>
+            <div class="button-row" style="margin-top:15px;">
+              <button class="btn btn-secondary" onclick="exportAppData()"><i class="fa-solid fa-download"></i> Xuất File Backup Dữ Liệu (JSON)</button>
+              <button class="btn btn-danger" onclick="clearAppData()"><i class="fa-solid fa-trash"></i> Xóa Dữ Liệu Demo</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL XEM NỘI DUNG WORD A4 & EXCEL TOÀN MÀN HÌNH -->
+  <div class="modal-overlay hidden" id="modal-viewer">
+    <div class="modal modal-word-viewer" id="word-viewer-container">
+      <div class="modal-header">
+        <div class="word-modal-title">
+          <i class="fa-solid fa-file-contract text-primary-light" style="font-size:1.4rem;"></i>
+          <div>
+            <h2 id="viewer-file-title">NỘI DUNG TÀI LIỆU CÁ NHÂN</h2>
+            <span id="viewer-file-sub" style="font-size:0.78rem;color:var(--text-muted);">Trang xem văn bản A4 chuẩn như Microsoft Word</span>
+          </div>
+        </div>
+        <div class="modal-header-controls">
+          <button class="btn btn-secondary btn-fullscreen-toggle" id="btn-toggle-fullscreen" onclick="toggleViewerFullscreen()" title="Mở rộng xem toàn màn hình">
+            <i class="fa-solid fa-expand" id="fullscreen-icon"></i> <span id="fullscreen-text">Toàn Màn Hình</span>
+          </button>
+          <button class="modal-close" onclick="closeModal('modal-viewer')">&times;</button>
+        </div>
+      </div>
+
+      <!-- THANH CÔNG CỤ XOAY VÀ PHÓNG TO ẢNH TKB & SỔ ĐẦU BÀI -->
+      <div id="image-viewer-toolbar" style="display:none;align-items:center;justify-content:space-between;padding:10px 20px;background:#0f172a;border-bottom:1px solid var(--border-color);flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:0.85rem;font-weight:700;color:var(--accent-gold);display:flex;align-items:center;gap:6px;">
+            <i class="fa-solid fa-file-image"></i> CÔNG CỤ XOAY & PHÓNG TO ẢNH (TKB / SỔ ĐẦU BÀI):
+          </span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary" onclick="rotateViewerImage(-90)" style="font-size:0.82rem;padding:6px 12px;border-color:var(--accent-cyan);color:var(--accent-cyan);" title="Xoay ngược chiều kim đồng hồ 90°">
+            <i class="fa-solid fa-rotate-left"></i> Xoay Trái 90°
+          </button>
+          <button class="btn btn-secondary" onclick="rotateViewerImage(90)" style="font-size:0.82rem;padding:6px 12px;border-color:var(--accent-cyan);color:var(--accent-cyan);" title="Xoay theo chiều kim đồng hồ 90°">
+            <i class="fa-solid fa-rotate-right"></i> Xoay Phải 90°
+          </button>
+          <button class="btn btn-secondary" onclick="zoomViewerImage(0.25)" style="font-size:0.82rem;padding:6px 12px;border-color:#22c55e;color:#22c55e;" title="Phóng to ảnh để nhìn từng tiết rõ ràng">
+            <i class="fa-solid fa-magnifying-glass-plus"></i> Phóng To (+)
+          </button>
+          <button class="btn btn-secondary" onclick="zoomViewerImage(-0.25)" style="font-size:0.82rem;padding:6px 12px;border-color:#eab308;color:#eab308;" title="Thu nhỏ ảnh">
+            <i class="fa-solid fa-magnifying-glass-minus"></i> Thu Nhỏ (-)
+          </button>
+          <button class="btn btn-secondary" onclick="resetViewerImageTransform()" style="font-size:0.82rem;padding:6px 12px;" title="Khôi phục ảnh về vị trí ban đầu">
+            <i class="fa-solid fa-arrows-rotate"></i> Đặt Lại Gốc
+          </button>
+        </div>
+      </div>
+
+      <div class="word-scroll-container">
+        <div class="word-a4-page" id="viewer-file-content"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-download-original" onclick="downloadOriginalFile()"><i class="fa-solid fa-download"></i> Tải File Gốc Về Máy</button>
+        <button class="btn btn-primary" onclick="closeModal('modal-viewer')">Đóng Cửa Sổ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL QUẢN LÝ KẾ HOẠCH BÀI DẠY (PPCT) -->
+  <div class="modal-overlay hidden" id="modal-teaching-plan">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h2 style="display:flex;align-items:center;gap:10px;color:var(--accent-gold);margin:0;font-size:1.15rem;">
+          <i class="fa-solid fa-book-bookmark"></i> 📚 QUẢN LÝ KẾ HOẠCH BÀI DẠY & PHÂN PHỐI CHƯƠNG TRÌNH (PPCT)
+        </h2>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button id="btn-tp-fullscreen" class="btn btn-secondary" onclick="toggleTpModalFullscreen()" style="font-size:0.82rem;padding:6px 12px;border-color:var(--accent-cyan);color:var(--accent-cyan);font-weight:700;" title="Phóng to khung xem bài dạy ra toàn màn hình">
+            <i class="fa-solid fa-expand"></i> ⛶ Xem Toàn Màn Hình
+          </button>
+          <button class="modal-close" onclick="closeModal('modal-teaching-plan')">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px;margin-bottom:15px;background:#0f172a;padding:14px 18px;border-radius:12px;border:1px solid var(--border-color);">
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">Vị Trí Ô Kế Hoạch (1-9):</label>
+            <select id="tp-modal-subject-select" class="select-control" style="width:100%;" onchange="onTeachingPlanSubjectChange(this.value)">
+              <option value="Slot1">Ô 1: Vật Lý Khối 6</option>
+              <option value="Slot2">Ô 2: Hóa Học Khối 8</option>
+              <option value="Slot3">Ô 3: Hóa Học Khối 9</option>
+              <option value="Slot4">Ô 4: Môn Khác / Sinh Học</option>
+              <option value="Slot5">Ô 5: (Ô Trống)</option>
+              <option value="Slot6">Ô 6: (Ô Trống)</option>
+              <option value="Slot7">Ô 7: (Ô Trống)</option>
+              <option value="Slot8">Ô 8: (Ô Trống)</option>
+              <option value="Slot9">Ô 9: (Ô Trống)</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">Tên Môn & Khối (Tự điền):</label>
+            <input type="text" id="tp-modal-subject-name-input" class="input-control" style="width:100%;" placeholder="VD: Hóa Học Khối 8" />
+          </div>
+
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">Số tiết / tuần:</label>
+            <select id="tp-modal-periods-per-week" class="select-control" style="width:100%;color:var(--accent-gold);font-weight:700;">
+              <option value="1">1 tiết / tuần</option>
+              <option value="2" selected>2 tiết / tuần</option>
+              <option value="3">3 tiết / tuần</option>
+              <option value="4">4 tiết / tuần</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">Khóa Ô Này:</label>
+            <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#1e293b;border-radius:8px;cursor:pointer;border:1px solid var(--border-color);font-size:0.85rem;color:var(--accent-gold);">
+              <input type="checkbox" id="tp-modal-lock-checkbox" style="width:18px;height:18px;cursor:pointer;" />
+              <strong>🔒 Khóa ô lại</strong>
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
+          <span style="font-size:0.85rem;color:var(--accent-cyan);" id="tp-modal-status-badge">70 tiết trong hệ thống</span>
+          
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="downloadSampleTeachingPlanDoc()" style="font-size:0.82rem;border-color:var(--accent-cyan);color:var(--accent-cyan);" title="Tải file Word mẫu chuẩn để gõ bài dạy">
+              <i class="fa-solid fa-file-arrow-down"></i> 📥 Tải File Word Mẫu (.doc)
+            </button>
+            <button class="btn btn-secondary" onclick="downloadSampleTeachingPlanExcel()" style="font-size:0.82rem;border-color:#22c55e;color:#22c55e;" title="Tải file Excel mẫu chuẩn để gõ bài dạy">
+              <i class="fa-solid fa-file-excel"></i> 📥 Tải File Excel Mẫu (.csv)
+            </button>
+            <button class="btn btn-accent" onclick="triggerTpWordUpload()">
+              <i class="fa-solid fa-file-word"></i> 📁 NẠP FILE WORD (.DOCX) KẾ HOẠCH BÀI DẠY
+            </button>
+          </div>
+          <input type="file" id="tp-modal-file-input" accept=".docx,.doc,.xlsx,.xls,.txt" style="display:none;" onchange="handleTpWordUpload(this)" />
+        </div>
+
+        <textarea id="tp-modal-lessons-textarea" class="input-control" rows="12" style="width:100%;font-family:monospace;font-size:0.88rem;line-height:1.6;padding:12px;" placeholder="Tự động nạp từ file Word/Excel hoặc dán danh sách bài dạy bản gốc tại đây (Mỗi dòng 1 bài)..."></textarea>
+      </div>
+
+      <div class="modal-footer" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div>
+          <button id="btn-tp-fullscreen-footer" class="btn btn-secondary" onclick="toggleTpModalFullscreen()" style="font-size:0.82rem;border-color:var(--accent-cyan);color:var(--accent-cyan);font-weight:700;">
+            <i class="fa-solid fa-expand"></i> ⛶ Xem Toàn Màn Hình
+          </button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary" onclick="resetDefaultTeachingPlan()"><i class="fa-solid fa-rotate-left"></i> Khôi Phục Kế Hoạch Mẫu</button>
+          <button class="btn btn-primary" onclick="saveTeachingPlanFromModal()"><i class="fa-solid fa-floppy-disk"></i> 💾 LƯU KẾ HOẠCH BÀI DẠY</button>
+          <button class="btn btn-ghost" onclick="closeModal('modal-teaching-plan')">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH TKB CÁ NHÂN THEO GIAI ĐOẠN 8 TUẦN -->
+  <div class="modal-overlay hidden" id="modal-tkb-phase">
+    <div class="modal modal-large" style="max-width:980px;">
+      <div class="modal-header">
+        <h2 style="display:flex;align-items:center;gap:10px;color:var(--accent-purple);">
+          <i class="fa-solid fa-calendar-days"></i> 🗓️ CẤU HÌNH TKB CÁ NHÂN THEO GIAI ĐOẠN (~8 TUẦN/LẦN)
+        </h2>
+        <button class="modal-close" onclick="closeModal('modal-tkb-phase')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:15px;align-items:center;margin-bottom:15px;background:#0f172a;padding:12px 16px;border-radius:10px;border:1px solid var(--border-color);">
+          <label><strong>Giai đoạn TKB cấu hình:</strong></label>
+          <select id="tkb-modal-phase-select" class="select-control" style="min-width:280px;" onchange="onTkbPhaseSelectChange(this.value)">
+            <option value="1">Giai đoạn 1 (Tuần 1 đến Tuần 8)</option>
+            <option value="2">Giai đoạn 2 (Tuần 9 đến Tuần 16)</option>
+            <option value="3">Giai đoạn 3 (Tuần 17 đến Tuần 24)</option>
+            <option value="4">Giai đoạn 4 (Tuần 25 đến Tuần 32)</option>
+            <option value="5">Giai đoạn 5 (Tuần 33 đến Tuần 38)</option>
+          </select>
+          <span style="font-size:0.85rem;color:var(--accent-gold);">Phù hợp khi trường đổi TKB 8 tuần/lần</span>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:15px;">
+          <button class="btn btn-ghost active" id="btn-tkb-modal-sang" onclick="switchTkbModalSession('SANG')">☀️ Buổi Sáng</button>
+          <button class="btn btn-ghost" id="btn-tkb-modal-chieu" onclick="switchTkbModalSession('CHIEU')">🌙 Buổi Chiều</button>
+        </div>
+
+        <!-- BẢNG CẤU HÌNH TKB CÁ NHÂN THEO THỨ THẦN TỐC -->
+        <div style="overflow-x:auto;">
+          <table class="data-table" style="font-size:0.85rem;">
+            <thead>
+              <tr>
+                <th style="width:60px;">Tiết</th>
+                <th>Thứ 2</th>
+                <th>Thứ 3</th>
+                <th>Thứ 4</th>
+                <th>Thứ 5</th>
+                <th>Thứ 6</th>
+                <th>Thứ 7</th>
+              </tr>
+            </thead>
+            <tbody id="tkb-modal-grid-body">
+              <!-- Grid sẽ tự động tạo bởi JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="saveTkbPhaseFromModal()"><i class="fa-solid fa-floppy-disk"></i> 💾 LƯU THỜI KHÓA BIỂU GIAI ĐOẠN NÀY</button>
+        <button class="btn btn-ghost" onclick="closeModal('modal-tkb-phase')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XUẤT FILE WORD CHI TIẾT KÝ SỔ ĐẦU BÀI THEO LỚP & MÔN -->
+  <div class="modal-overlay hidden" id="modal-export-sdb-word">
+    <div class="modal modal-large" style="max-width:960px;">
+      <div class="modal-header">
+        <h2 style="display:flex;align-items:center;gap:10px;color:var(--accent-gold);">
+          <i class="fa-solid fa-file-word"></i> 🖨️ XUẤT FILE WORD CHI TIẾT KÝ SỔ ĐẦU BÀI THEO LỚP & MÔN
+        </h2>
+        <button class="modal-close" onclick="closeModal('modal-export-sdb-word')">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:12px;margin-bottom:15px;background:#0f172a;padding:14px 18px;border-radius:12px;border:1px solid var(--border-color);">
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">1. Chọn Lớp Dạy:</label>
+            <select id="export-sdb-class-select" class="select-control" style="width:100%;" onchange="onExportSdbModalChange()">
+              <option value="6A">Lớp 6A</option>
+              <option value="6B">Lớp 6B</option>
+              <option value="7A">Lớp 7A</option>
+              <option value="7B">Lớp 7B</option>
+              <option value="8A">Lớp 8A</option>
+              <option value="8B">Lớp 8B</option>
+              <option value="9A" selected>Lớp 9A</option>
+              <option value="9B">Lớp 9B</option>
+              <option value="9C">Lớp 9C</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">2. Chọn Môn Học:</label>
+            <select id="export-sdb-subject-select" class="select-control" style="width:100%;color:var(--accent-gold);font-weight:700;" onchange="onExportSdbModalChange()">
+              <option value="ALL">-- Tất cả các môn (Xuất riêng từng file) --</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:4px;">3. Phạm Vi Tuần Dạy:</label>
+            <select id="export-sdb-week-select" class="select-control" style="width:100%;" onchange="onExportSdbModalChange()">
+              <option value="38" selected>Cả Năm Học (Từ Tuần 1 đến Tuần 38 - Mặc định)</option>
+              <option value="10">Từ Tuần 1 đến Tuần 10</option>
+              <option value="19">Học kỳ 1 (Tuần 1 đến Tuần 19)</option>
+              <option value="38">Cả Năm Học (Tuần 1 đến Tuần 38)</option>
+            </select>
+          </div>
+        </div>
+
+        <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:12px;line-height:1.5;">
+          💡 <strong>Ví dụ ký sổ:</strong> Bạn dạy Lớp 6A gồm 2 môn <em>Hóa Học</em> và <em>Vật Lý</em>. Chọn <strong>"Tất cả các môn"</strong> sẽ xuất ra 2 file Word độc lập: <code>Ky_So_Dau_Bai_Mon_Hoa_Hoc_Lop_6A.doc</code> và <code>Ky_So_Dau_Bai_Mon_Vat_Ly_Lop_6A.doc</code> để bạn in ra nhìn vào ký sổ chuẩn 100%!
+        </p>
+
+        <!-- KHUNG XEM TRƯỚC VĂN BẢN WORD A4 TRỰC QUAN -->
+        <div style="background:#ffffff;color:#0f172a;padding:24px;border-radius:8px;border:1px solid #cbd5e1;max-height:420px;overflow-y:auto;box-shadow:inset 0 0 10px rgba(0,0,0,0.05);" id="export-sdb-word-preview">
+          <!-- Live Preview rendered here by JS -->
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <span id="export-sdb-modal-info" style="font-size:0.85rem;color:var(--accent-cyan);font-weight:600;">Đã sẵn sàng xuất tệp</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-accent" onclick="downloadSelectedSdbWordReport()"><i class="fa-solid fa-download"></i> 📥 TẢI FILE WORD (.DOC)</button>
+          <button class="btn btn-primary" onclick="printSelectedSdbWordReport()"><i class="fa-solid fa-print"></i> 🖨️ IN TRỰC TIẾP (A4)</button>
+          <button class="btn btn-ghost" onclick="closeModal('modal-export-sdb-word')">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- SCRIPTS -->
+  <script src="utils.js"></script>
+  <script src="db.js"></script>
+  <script src="parser.js"></script>
+  <script src="ai_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

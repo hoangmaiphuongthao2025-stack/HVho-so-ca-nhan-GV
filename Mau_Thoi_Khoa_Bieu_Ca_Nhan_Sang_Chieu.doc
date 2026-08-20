@@ -1,0 +1,68 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+  <meta charset='utf-8'>
+  <title>Mẫu Thời Khóa Biểu Cá Nhân Giảng Dạy Chuẩn Đồng Bộ</title>
+  <style>
+    body { font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.5; color: #000; padding: 20px; }
+    h3 { text-align: center; color: #1e3a8a; font-size: 14pt; font-weight: bold; margin-bottom: 5px; }
+    h4 { text-align: center; color: #d97706; font-size: 12pt; font-weight: bold; margin-top: 0; }
+    .instruction-box { background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 12px 15px; border-radius: 6px; margin-bottom: 15px; font-size: 11pt; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11pt; }
+    th, td { border: 1px solid #000; padding: 8px 10px; text-align: center; }
+    th { background-color: #f1f5f9; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h3>MẪU THỜI KHÓA BIỂU CÁ NHÂN GIẢNG DẠY (SÁNG & CHIỀU)</h3>
+  <h4>TRƯỜNG THCS QUANG HƯNG — GIÁO VIÊN: HOÀNG VÂN</h4>
+
+  <div class="instruction-box">
+    <strong>📌 HƯỚNG DẪN DÀNH CHO GIÁO VIÊN:</strong><br/>
+    1. Điền Lớp và Môn dạy cho từng tiết từ Thứ 2 đến Thứ 7 (cho cả Buổi Sáng và Buổi Chiều).<br/>
+    2. Tệp này dùng để nạp vào hệ thống hoặc cấu hình Thời khóa biểu cá nhân theo giai đoạn (~8 tuần/lần).<br/>
+    3. Web sẽ <b>tự động liên kết Thời khóa biểu cá nhân này với Sổ Đầu Bài</b>: Mỗi khi mở ngày & buổi dạy, hệ thống tự động điền Lớp 7A - Hóa Học, Lớp 7B - Hóa Học, Lớp 8A... và trích xuất đúng tên Bài dạy tương ứng!
+  </div>
+
+  <p style="font-weight:bold;color:#1e3a8a;margin-top:15px;">I. BẢNG THỜI KHÓA BIỂU BUỔI SÁNG (4 TIẾT)</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:60px;">Tiết</th>
+        <th>Thứ 2</th>
+        <th>Thứ 3</th>
+        <th>Thứ 4</th>
+        <th>Thứ 5</th>
+        <th>Thứ 6</th>
+        <th>Thứ 7</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="font-weight:bold;">Tiết 1</td><td>7A (Hóa Học)</td><td>9A (Hóa Học)</td><td>6A (Vật Lý)</td><td>8A (Hóa Học)</td><td>9A (Hóa Học)</td><td>--</td></tr>
+      <tr><td style="font-weight:bold;">Tiết 2</td><td>7B (Hóa Học)</td><td>9B (Hóa Học)</td><td>6B (Vật Lý)</td><td>8B (Hóa Học)</td><td>9B (Hóa Học)</td><td>--</td></tr>
+      <tr><td style="font-weight:bold;">Tiết 3</td><td>8A (Hóa Học)</td><td>6A (Vật Lý)</td><td>7A (Hóa Học)</td><td>9A (Hóa Học)</td><td>6A (Vật Lý)</td><td>--</td></tr>
+      <tr><td style="font-weight:bold;">Tiết 4</td><td>8B (Hóa Học)</td><td>6B (Vật Lý)</td><td>7B (Hóa Học)</td><td>9B (Hóa Học)</td><td>6B (Vật Lý)</td><td>--</td></tr>
+    </tbody>
+  </table>
+
+  <p style="font-weight:bold;color:#6366f1;margin-top:20px;">II. BẢNG THỜI KHÓA BIỂU BUỔI CHIỀU (4 TIẾT)</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:60px;">Tiết</th>
+        <th>Thứ 2</th>
+        <th>Thứ 3</th>
+        <th>Thứ 4</th>
+        <th>Thứ 5</th>
+        <th>Thứ 6</th>
+        <th>Thứ 7</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td style="font-weight:bold;">Tiết 1</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>
+      <tr><td style="font-weight:bold;">Tiết 2</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>
+      <tr><td style="font-weight:bold;">Tiết 3</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>
+      <tr><td style="font-weight:bold;">Tiết 4</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
